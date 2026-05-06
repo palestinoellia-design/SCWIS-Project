@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCWIS - 智慧校园健康信息系统原型</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .tab-active { border-bottom: 2px solid #2563eb; color: #2563eb; }
+    </style>
+</head>
+<body>
+    <nav class="glass sticky top-0 z-50 px-6 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-2">
+            <div class="bg-blue-600 p-1.5 rounded-lg text-white">
+                <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <span class="font-bold text-xl text-slate-800">SCWIS <span class="text-xs font-normal text-slate-400">Portal</span></span>
+        </div>
+        <div class="flex gap-8 text-sm font-semibold text-slate-500">
+            <button onclick="showView('student')" id="btn-student" class="tab-active py-1">学生端 (隐私控制)</button>
+            <button onclick="showView('counselor')" id="btn-counselor" class="py-1">辅导员端 (AI 预警)</button>
+            <button onclick="showView('admin')" id="btn-admin" class="py-1">管理端 (聚合分析)</button>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-6">
+        
+        <div id="view-student" class="space-y-8 animate-in fade-in duration-500">
+            <section>
+                <h1 class="text-3xl font-bold text-slate-900">欢迎, 创新大学同学</h1>
+                <p class="text-slate-500 mt-2">在这里，您可以完全掌控您的数据。根据“隐私即设计”原则，系统仅处理您授权的信息 [cite: 278]。</p>
+            </section>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="md:col-span-2 bg-white rounded-3xl p-8 shadow-xl border border-slate-100">
+                    <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <i data-lucide="lock" class="text-blue-600"></i> 数据源授权中心 (Layer 2)
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                            <div>
+                                <p class="font-bold text-slate-800">LMS 学习行为数据 [cite: 283]</p>
+                                <p class="text-sm text-slate-500">用于识别学习压力，如作业提交习惯变化。</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                            <div>
+                                <p class="font-bold text-slate-800">校园卡消费记录 [cite: 283]</p>
+                                <p class="text-sm text-slate-500">用于评估饮食规律性。所有数据均进行脱敏处理 。</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                            </label>
+                        </div>
+                    </div>
+                    <button class="mt-8 w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-blue-700 transition-all">
+                        更新隐私偏好
+                    </button>
+                </div>
+
+                <div class="bg-blue-900 text-white rounded-3xl p-8 shadow-xl">
+                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i data-lucide="upload-cloud"></i> 导入数据
+                    </h2>
+                    <p class="text-blue-200 text-sm mb-6">您可以手动上传第三方健康App数据（如睡眠时长、步数）以增强AI检测精度 [cite: 283]。</p>
+                    <div class="border-2 border-dashed border-blue-400/50 rounded-2xl p-6 text-center cursor-pointer hover:border-white transition-colors">
+                        <i data-lucide="file-plus" class="mx-auto w-10 h-10 mb-2 opacity-50"></i>
+                        <p class="text-xs font-semibold">点击或拖拽上传 CSV/JSON</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-counselor" class="hidden space-y-8 animate-in slide-in-from-right duration-500">
+            <header class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-900">辅导员 AI 决策看板</h1>
+                    <p class="text-slate-500">基于 Layer 4 智能层生成的解释性风险信号 [cite: 281, 289]。</p>
+                </div>
+                <div class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4"></i> 2 个待验证风险
+                </div>
+            </header>
+
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-50 border-b border-slate-100">
+                        <tr>
+                            <th class="px-8 py-5 text-sm font-bold text-slate-500 uppercase tracking-wider">风险状态</th>
+                            <th class="px-8 py-5 text-sm font-bold text-slate-500 uppercase tracking-wider">匿名 ID </th>
+                            <th class="px-8 py-5 text-sm font-bold text-slate-500 uppercase tracking-wider">AI 解释 (Explainability) [cite: 309]</th>
+                            <th class="px-8 py-5 text-sm font-bold text-slate-500 uppercase tracking-wider">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50 transition-colors">
+                            <td class="px-8 py-6"><span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">高风险</span></td>
+                            <td class="px-8 py-6 font-mono text-slate-600">#STU-ANON-8821</td>
+                            <td class="px-8 py-6 text-sm text-slate-700">
+                                <ul class="list-disc list-inside">
+                                    <li>LMS 登录频率下降 65%</li>
+                                    <li>过去一周无健身房打卡记录 </li>
+                                </ul>
+                            </td>
+                            <td class="px-8 py-6">
+                                <button onclick="alert('执行人工验证：已向该学生推送匿名心理咨询邀约。')" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-600 hover:text-white transition-all">人工验证干预 [cite: 300]</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-6 bg-slate-800 rounded-2xl text-white flex items-start gap-4">
+                <i data-lucide="info" class="w-6 h-6 text-blue-400 flex-shrink-0"></i>
+                <p class="text-sm text-slate-300">
+                    <strong>核心合规提醒：</strong> 根据工作流，禁止执行任何自动干预。所有系统建议必须经过辅导员的人工审核（Human-in-the-loop）方可转化为实际行动 [cite: 279, 301]。
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // 初始化 Lucide 图标
+        lucide.createIcons();
+
+        function showView(viewName) {
+            // 隐藏所有视图
+            document.getElementById('view-student').classList.add('hidden');
+            document.getElementById('view-counselor').classList.add('hidden');
+            
+            // 显示选中视图
+            document.getElementById('view-' + viewName).classList.remove('hidden');
+
+            // 切换 Tab 样式
+            ['student', 'counselor', 'admin'].forEach(name => {
+                const btn = document.getElementById('btn-' + name);
+                if (name === viewName) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-slate-500');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-slate-500');
+                }
+            });
+            
+            if(viewName === 'admin') {
+                alert('管理端功能：提供匿名化的校园整体健康趋势看板，暂未开放。');
+                showView('student');
+            }
+        }
+    </script>
+</body>
+</html>
