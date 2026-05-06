@@ -3,162 +3,371 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SCWIS - 智慧校园健康信息系统原型</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>SCWIS | Smart Campus Wellness Information System</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
-        .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.2); }
-        .tab-active { border-bottom: 2px solid #2563eb; color: #2563eb; }
+        :root {
+            --primary: #0f172a; --accent: #2563eb; --success: #10b981;
+            --warning: #f59e0b; --danger: #ef4444; --glass: rgba(255, 255, 255, 0.8);
+            --bg: #f8fafc; --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+        
+        /* 导航栏 */
+        nav { position: sticky; top: 0; z-index: 100; background: var(--glass); backdrop-filter: blur(12px); 
+              border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; padding: 1rem 5%; }
+        .logo { font-weight: 800; font-size: 1.5rem; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-links button { background: none; border: none; font-weight: 600; cursor: pointer; color: #64748b; transition: 0.3s; }
+        .nav-links button:hover, .nav-links button.active { color: var(--accent); }
+
+        /* Hero 区域 */
+        .hero { padding: 8rem 5% 5rem; background: linear-gradient(135deg, #0f172a 0%, #1e40af 100%); color: white; text-align: center; }
+        .hero h1 { font-size: 3.5rem; margin-bottom: 1.5rem; font-weight: 850; letter-spacing: -0.05em; }
+        .hero p { font-size: 1.25rem; max-width: 800px; margin: 0 auto 2.5rem; opacity: 0.9; }
+        .btn-primary { background: var(--accent); color: white; padding: 1rem 2rem; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-size: 1rem; box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.4); }
+
+        /* 通用布局 */
+        section { padding: 5rem 5%; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .card { background: white; padding: 2rem; border-radius: 24px; border: 1px solid #f1f5f9; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transition: 0.3s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); }
+
+        /* 架构图样式 (Layered Section) */
+        .arch-flow { display: flex; flex-direction: column; gap: 1rem; max-width: 900px; margin: 0 auto; }
+        .arch-layer { display: flex; align-items: center; background: white; padding: 1.5rem; border-radius: 16px; border-left: 8px solid var(--accent); gap: 2rem; }
+        .layer-title { width: 150px; font-weight: 800; color: var(--accent); font-size: 0.9rem; text-transform: uppercase; }
+
+        /* 仪表盘元素 */
+        .status-pill { padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; }
+        .high { background: #fee2e2; color: #b91c1c; }
+        .med { background: #fef3c7; color: #b45309; }
+        .low { background: #dcfce7; color: #15803d; }
+        .blocked { background: #f1f5f9; color: #64748b; }
+
+        /* 交互 Demo 表格 */
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th { text-align: left; padding: 1rem; background: #f8fafc; color: #64748b; font-size: 0.85rem; }
+        td { padding: 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+
+        /* 侧边栏 & 布局组件 */
+        .flex-row { display: flex; gap: 2rem; }
+        .sidebar { width: 300px; flex-shrink: 0; }
+        .main-content { flex-grow: 1; }
+
+        /* 模拟图表 */
+        .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 150px; padding-top: 20px; }
+        .bar { background: var(--accent); width: 30px; border-radius: 4px 4px 0 0; position: relative; }
+        .bar:hover::after { content: attr(data-value); position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: bold; }
+
+        /* 隐私开关 */
+        .toggle { width: 50px; height: 26px; background: #cbd5e1; border-radius: 15px; position: relative; cursor: pointer; transition: 0.3s; }
+        .toggle.active { background: var(--success); }
+        .toggle::before { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: 0.3s; }
+        .toggle.active::before { left: 27px; }
+
+        .audit-log { font-family: monospace; font-size: 0.8rem; background: #0f172a; color: #38bdf8; padding: 1rem; border-radius: 12px; height: 200px; overflow-y: auto; }
     </style>
 </head>
 <body>
-    <nav class="glass sticky top-0 z-50 px-6 py-4 flex justify-between items-center shadow-sm">
-        <div class="flex items-center gap-2">
-            <div class="bg-blue-600 p-1.5 rounded-lg text-white">
-                <i data-lucide="shield-check" class="w-6 h-6"></i>
-            </div>
-            <span class="font-bold text-xl text-slate-800">SCWIS <span class="text-xs font-normal text-slate-400">Portal</span></span>
-        </div>
-        <div class="flex gap-8 text-sm font-semibold text-slate-500">
-            <button onclick="showView('student')" id="btn-student" class="tab-active py-1">学生端 (隐私控制)</button>
-            <button onclick="showView('counselor')" id="btn-counselor" class="py-1">辅导员端 (AI 预警)</button>
-            <button onclick="showView('admin')" id="btn-admin" class="py-1">管理端 (聚合分析)</button>
-        </div>
-    </nav>
+    <div id="root"></div>
 
-    <main class="max-w-6xl mx-auto p-6">
-        
-        <div id="view-student" class="space-y-8 animate-in fade-in duration-500">
-            <section>
-                <h1 class="text-3xl font-bold text-slate-900">欢迎, 创新大学同学</h1>
-                <p class="text-slate-500 mt-2">在这里，您可以完全掌控您的数据。根据“隐私即设计”原则，系统仅处理您授权的信息 [cite: 278]。</p>
-            </section>
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
 
-            <div class="grid md:grid-cols-3 gap-6">
-                <div class="md:col-span-2 bg-white rounded-3xl p-8 shadow-xl border border-slate-100">
-                    <h2 class="text-xl font-bold mb-6 flex items-center gap-2">
-                        <i data-lucide="lock" class="text-blue-600"></i> 数据源授权中心 (Layer 2)
-                    </h2>
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-200">
-                            <div>
-                                <p class="font-bold text-slate-800">LMS 学习行为数据 [cite: 283]</p>
-                                <p class="text-sm text-slate-500">用于识别学习压力，如作业提交习惯变化。</p>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" checked class="sr-only peer">
-                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
-                            </label>
-                        </div>
-                        <div class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-200">
-                            <div>
-                                <p class="font-bold text-slate-800">校园卡消费记录 [cite: 283]</p>
-                                <p class="text-sm text-slate-500">用于评估饮食规律性。所有数据均进行脱敏处理 。</p>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" checked class="sr-only peer">
-                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
-                            </label>
-                        </div>
+        // --- 核心 AI 检测引擎 (Section 3.4 逻辑实现) ---
+        const calculateRisk = (student) => {
+            if (!student.consent) return { score: null, level: 'Blocked', reasons: ['No student consent. Data excluded.'] };
+            
+            let score = 0;
+            let reasons = [];
+
+            if (student.lms < 50) { score += 22; reasons.push('Low LMS activity'); }
+            if (student.dining < 6) { score += 18; reasons.push('Irregular dining patterns'); }
+            if (student.gym === 0) { score += 8; reasons.push('Lack of physical activity'); }
+            if (student.library <= 1) { score += 10; reasons.push('Low library engagement'); }
+            if (student.stress >= 4) { score += 22; reasons.push('High self-reported stress'); }
+            if (student.sleep < 5) { score += 18; reasons.push('Insufficient sleep duration'); }
+            if (student.social <= 2) { score += 15; reasons.push('Limited social interaction'); }
+
+            score = Math.min(score, 100);
+            let level = 'Balanced';
+            if (score >= 80) level = 'High';
+            else if (score >= 55) level = 'Medium';
+            else if (score >= 30) level = 'Low';
+
+            return { score, level, reasons };
+        };
+
+        // --- 初始模拟数据 ---
+        const INITIAL_STUDENTS = [
+            { id: "S001", name: "Alex Chen", consent: true, lms: 45, library: 0, dining: 4, gym: 0, stress: 5, sleep: 4, social: 1 },
+            { id: "S002", name: "Jordan Wu", consent: true, lms: 88, library: 12, dining: 21, gym: 5, stress: 1, sleep: 8, social: 5 },
+            { id: "S003", name: "Taylor Lee", consent: false, lms: 30, library: 2, dining: 5, gym: 1, stress: 4, sleep: 4, social: 2 },
+            { id: "S004", name: "Morgan Zhang", consent: true, lms: 55, library: 5, dining: 15, gym: 3, stress: 3, sleep: 6, social: 4 },
+            { id: "S005", name: "Riley Wang", consent: true, lms: 40, library: 1, dining: 3, gym: 0, stress: 5, sleep: 3, social: 1 },
+            { id: "S006", name: "Casey Liu", consent: true, lms: 95, library: 20, dining: 18, gym: 10, stress: 1, sleep: 7, social: 8 }
+        ];
+
+        const App = () => {
+            const [view, setView] = useState('home');
+            const [students, setStudents] = useState(() => JSON.parse(localStorage.getItem('scwis_students')) || INITIAL_STUDENTS);
+            const [cases, setCases] = useState(() => JSON.parse(localStorage.getItem('scwis_cases')) || []);
+            const [logs, setLogs] = useState(() => JSON.parse(localStorage.getItem('scwis_logs')) || ["System initialized."]);
+            const [selectedStudentId, setSelectedStudentId] = useState("S001");
+
+            useEffect(() => {
+                localStorage.setItem('scwis_students', JSON.stringify(students));
+                localStorage.setItem('scwis_cases', JSON.stringify(cases));
+                localStorage.setItem('scwis_logs', JSON.stringify(logs));
+            }, [students, cases, logs]);
+
+            const addLog = (msg) => setLogs(prev => [`[${new Date().toLocaleTimeString()}] ${msg}`, ...prev.slice(0, 50)]);
+
+            // --- 行为逻辑 ---
+            const runAIDetection = () => {
+                addLog("AI Detection Engine started...");
+                const newCases = students
+                    .map(s => ({ ...s, ...calculateRisk(s) }))
+                    .filter(s => s.consent && s.score >= 55)
+                    .map(s => ({
+                        caseId: `CASE-${Math.random().toString(36).substr(2, 5).toUpperCase()}`,
+                        studentId: s.id,
+                        name: s.name,
+                        score: s.score,
+                        level: s.level,
+                        reasons: s.reasons,
+                        decision: 'Pending'
+                    }));
+                setCases(newCases);
+                addLog(`Detection complete. Found ${newCases.length} potential high-risk patterns.`);
+            };
+
+            const handleDecision = (caseId, decision) => {
+                setCases(prev => prev.map(c => c.caseId === caseId ? { ...c, decision } : c));
+                addLog(`Counselor Decision: [${decision}] for Case ${caseId}`);
+            };
+
+            const toggleConsent = (id) => {
+                setStudents(prev => prev.map(s => s.id === id ? { ...s, consent: !s.consent } : s));
+                addLog(`Student ${id} toggled consent status.`);
+            };
+
+            const deleteData = (id) => {
+                setStudents(prev => prev.map(s => s.id === id ? 
+                    { ...s, consent: false, lms: 0, library: 0, dining: 0, gym: 0, stress: 0, sleep: 0, social: 0 } : s));
+                addLog(`Student ${id} requested data deletion. Privacy protocol executed.`);
+            };
+
+            // --- 渲染组件 ---
+            const Hero = () => (
+                <div className="hero">
+                    <h1>Privacy-first wellness intelligence for proactive student support.</h1>
+                    <p>SCWIS converts consented campus behavior data into explainable risk signals, while keeping final decisions in the hands of trained counselors.</p>
+                    <div style={{display:'flex', gap:'1rem', justifyContent:'center'}}>
+                        <button className="btn-primary" onClick={() => setView('demo')}>Launch Interactive Demo</button>
+                        <button className="btn-primary" style={{background:'rgba(255,255,255,0.1)', boxShadow:'none'}} onClick={() => setView('analytics')}>View AI Analytics</button>
                     </div>
-                    <button class="mt-8 w-full bg-blue-600 text-white py-4 rounded-2xl font-bold shadow-lg hover:bg-blue-700 transition-all">
-                        更新隐私偏好
-                    </button>
                 </div>
+            );
 
-                <div class="bg-blue-900 text-white rounded-3xl p-8 shadow-xl">
-                    <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
-                        <i data-lucide="upload-cloud"></i> 导入数据
-                    </h2>
-                    <p class="text-blue-200 text-sm mb-6">您可以手动上传第三方健康App数据（如睡眠时长、步数）以增强AI检测精度 [cite: 283]。</p>
-                    <div class="border-2 border-dashed border-blue-400/50 rounded-2xl p-6 text-center cursor-pointer hover:border-white transition-colors">
-                        <i data-lucide="file-plus" class="mx-auto w-10 h-10 mb-2 opacity-50"></i>
-                        <p class="text-xs font-semibold">点击或拖拽上传 CSV/JSON</p>
+            const Architecture = () => (
+                <section>
+                    <h2 style={{textAlign:'center', marginBottom:'3rem'}}>Proposed System Architecture</h2>
+                    <div className="arch-flow">
+                        {[
+                            { l: "Layer 5", n: "Application Layer", d: "Student Portal, Counselor Dashboard, Admin Analytics" },
+                            { l: "Layer 4", n: "Intelligence Layer", d: "Rule-based AI detection and Explainable Risk Scoring" },
+                            { l: "Layer 3", n: "Security Storage", d: "Local Prototype Database with Role-based access control" },
+                            { l: "Layer 2", n: "Consent Filter", d: "Authorization check BEFORE processing any behavioral data" },
+                            { l: "Layer 1", n: "Data Sources", d: "LMS, Dining, Library, Gym, and Voluntary check-ins" }
+                        ].map((layer, i) => (
+                            <div key={i} className="arch-layer">
+                                <div className="layer-title">{layer.l}</div>
+                                <div>
+                                    <div style={{fontWeight:'bold'}}>{layer.n}</div>
+                                    <div style={{fontSize:'0.85rem', color:'#64748b'}}>{layer.d}</div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                </div>
-            </div>
-        </div>
+                </section>
+            );
 
-        <div id="view-counselor" class="hidden space-y-8 animate-in slide-in-from-right duration-500">
-            <header class="flex justify-between items-center">
-                <div>
-                    <h1 class="text-3xl font-bold text-slate-900">辅导员 AI 决策看板</h1>
-                    <p class="text-slate-500">基于 Layer 4 智能层生成的解释性风险信号 [cite: 281, 289]。</p>
-                </div>
-                <div class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-bold flex items-center gap-2">
-                    <i data-lucide="alert-circle" class="w-4 h-4"></i> 2 个待验证风险
-                </div>
-            </header>
-
-            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
-                <table class="w-full text-left">
-                    <thead class="bg-slate-50 border-b border-slate-100">
-                        <tr>
-                            <th class="px-8 py-5 text-sm font-bold text-slate-500 uppercase tracking-wider">风险状态</th>
-                            <th class="px-8 py-5 text-sm font-bold text-slate-500 uppercase tracking-wider">匿名 ID </th>
-                            <th class="px-8 py-5 text-sm font-bold text-slate-500 uppercase tracking-wider">AI 解释 (Explainability) [cite: 309]</th>
-                            <th class="px-8 py-5 text-sm font-bold text-slate-500 uppercase tracking-wider">操作</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        <tr class="hover:bg-slate-50 transition-colors">
-                            <td class="px-8 py-6"><span class="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">高风险</span></td>
-                            <td class="px-8 py-6 font-mono text-slate-600">#STU-ANON-8821</td>
-                            <td class="px-8 py-6 text-sm text-slate-700">
-                                <ul class="list-disc list-inside">
-                                    <li>LMS 登录频率下降 65%</li>
-                                    <li>过去一周无健身房打卡记录 </li>
+            const Dashboard = () => {
+                const currentStudent = students.find(s => s.id === selectedStudentId);
+                const risk = calculateRisk(currentStudent);
+                
+                return (
+                    <section className="flex-row">
+                        <div className="sidebar">
+                            <div className="card">
+                                <h3>Student Identity</h3>
+                                <select value={selectedStudentId} onChange={(e)=>setSelectedStudentId(e.target.value)} style={{width:'100%', padding:'0.5rem', borderRadius:'8px', border:'1px solid #ddd'}}>
+                                    {students.map(s => <option key={s.id} value={s.id}>{s.name} ({s.id})</option>)}
+                                </select>
+                                <hr style={{margin:'1.5rem 0', opacity:0.1}}/>
+                                <div style={{display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+                                    <span>Consent Active</span>
+                                    <div className={`toggle ${currentStudent.consent ? 'active' : ''}`} onClick={()=>toggleConsent(selectedStudentId)}></div>
+                                </div>
+                                <p style={{fontSize:'0.75rem', color:'#64748b', marginTop:'1rem'}}>This system is for support, not surveillance. You control your data.</p>
+                                <button onClick={()=>deleteData(selectedStudentId)} style={{width:'100%', marginTop:'1rem', background:'#fee2e2', color:'#b91c1c', border:'none', padding:'0.5rem', borderRadius:'8px', cursor:'pointer', fontSize:'0.8rem'}}>Delete Optional Data</button>
+                            </div>
+                        </div>
+                        <div className="main-content">
+                            <div className="grid-3">
+                                <div className="card">
+                                    <h4>Wellness Risk Level</h4>
+                                    <div className={`status-pill ${risk.level.toLowerCase()}`} style={{fontSize:'1.2rem', padding:'0.5rem 1rem'}}>{risk.level}</div>
+                                    <p style={{fontSize:'0.8rem', color:'#64748b'}}>AI Score: {risk.score || 'N/A'}</p>
+                                </div>
+                                <div className="card">
+                                    <h4>Behavioral Patterns</h4>
+                                    <div className="bar-chart">
+                                        <div className="bar" style={{height:`${currentStudent.lms}%`, background:'#3b82f6'}} data-value={currentStudent.lms}></div>
+                                        <div className="bar" style={{height:`${currentStudent.dining*4}%`, background:'#10b981'}} data-value={currentStudent.dining}></div>
+                                        <div className="bar" style={{height:`${currentStudent.sleep*10}%`, background:'#f59e0b'}} data-value={currentStudent.sleep}></div>
+                                        <div className="bar" style={{height:`${currentStudent.social*10}%`, background:'#ef4444'}} data-value={currentStudent.social}></div>
+                                    </div>
+                                    <div style={{display:'flex', justifyContent:'space-between', fontSize:'0.6rem', marginTop:'0.5rem'}}>
+                                        <span>LMS</span><span>DINING</span><span>SLEEP</span><span>SOCIAL</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="card" style={{marginTop:'2rem'}}>
+                                <h4>AI Explanation Reasons</h4>
+                                <ul style={{fontSize:'0.9rem'}}>
+                                    {risk.reasons.map((r,i) => <li key={i}>{r}</li>)}
                                 </ul>
-                            </td>
-                            <td class="px-8 py-6">
-                                <button onclick="alert('执行人工验证：已向该学生推送匿名心理咨询邀约。')" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-600 hover:text-white transition-all">人工验证干预 [cite: 300]</button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                            </div>
+                        </div>
+                    </section>
+                );
+            };
 
-            <div class="p-6 bg-slate-800 rounded-2xl text-white flex items-start gap-4">
-                <i data-lucide="info" class="w-6 h-6 text-blue-400 flex-shrink-0"></i>
-                <p class="text-sm text-slate-300">
-                    <strong>核心合规提醒：</strong> 根据工作流，禁止执行任何自动干预。所有系统建议必须经过辅导员的人工审核（Human-in-the-loop）方可转化为实际行动 [cite: 279, 301]。
-                </p>
-            </div>
-        </div>
+            const CounselorDashboard = () => (
+                <section>
+                    <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'2rem'}}>
+                        <h2>Counselor Case Management</h2>
+                        <button className="btn-primary" onClick={runAIDetection}>Run AI Batch Detection</button>
+                    </div>
+                    <div className="grid-3" style={{marginBottom:'2rem'}}>
+                        <div className="card" style={{borderLeft:'8px solid var(--danger)'}}><h3>{cases.filter(c => c.decision === 'Pending').length}</h3><p>Pending Review</p></div>
+                        <div className="card" style={{borderLeft:'8px solid var(--success)'}}><h3>{cases.filter(c => c.decision === 'Approve Support').length}</h3><p>Active Outreach</p></div>
+                        <div className="card" style={{borderLeft:'8px solid #cbd5e1'}}><h3>{students.length}</h3><p>Monitored Students</p></div>
+                    </div>
+                    <div className="card" style={{padding:0, overflow:'hidden'}}>
+                        <table>
+                            <thead>
+                                <tr><th>Case ID</th><th>Student</th><th>Risk Score</th><th>Explanation</th><th>Decision</th><th>Action</th></tr>
+                            </thead>
+                            <tbody>
+                                {cases.map(c => (
+                                    <tr key={c.caseId}>
+                                        <td style={{fontWeight:'bold'}}>{c.caseId}</td>
+                                        <td>{c.name}</td>
+                                        <td><span className="status-pill high">{c.score}</span></td>
+                                        <td style={{fontSize:'0.75rem'}}>{c.reasons.join(', ')}</td>
+                                        <td><span className={`status-pill ${c.decision === 'Pending' ? 'med' : 'low'}`}>{c.decision}</span></td>
+                                        <td>
+                                            {c.decision === 'Pending' && (
+                                                <div style={{display:'flex', gap:'0.5rem'}}>
+                                                    <button onClick={()=>handleDecision(c.caseId, 'Approve Support')} style={{background: 'var(--success)', color:'white', border:'none', padding:'4px 8px', borderRadius:'4px', fontSize:'0.7rem', cursor:'pointer'}}>Approve</button>
+                                                    <button onClick={()=>handleDecision(c.caseId, 'Monitor Only')} style={{background: '#64748b', color:'white', border:'none', padding:'4px 8px', borderRadius:'4px', fontSize:'0.7rem', cursor:'pointer'}}>Ignore</button>
+                                                </div>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                        {cases.length === 0 && <p style={{textAlign:'center', padding:'2rem', color:'#64748b'}}>No cases found. Run AI detection to start.</p>}
+                    </div>
+                </section>
+            );
 
-    </main>
+            const Analytics = () => (
+                <section>
+                    <h2 style={{textAlign:'center', marginBottom:'3rem'}}>Campus Wellness Analytics</h2>
+                    <div className="grid-3">
+                        <div className="card">
+                            <h4>Risk Distribution</h4>
+                            <div style={{height:'200px', width:'200px', borderRadius:'50%', background:'conic-gradient(var(--danger) 0 30%, var(--warning) 30% 60%, var(--success) 60% 100%)', margin:'0 auto'}}></div>
+                            <div style={{marginTop:'1rem', fontSize:'0.8rem'}}>
+                                <div style={{display:'flex', alignItems:'center', gap:'5px'}}><div style={{width:'10px', height:'10px', background:'var(--danger)'}}></div> High Risk (30%)</div>
+                                <div style={{display:'flex', alignItems:'center', gap:'5px'}}><div style={{width:'10px', height:'10px', background:'var(--warning)'}}></div> Medium Risk (30%)</div>
+                                <div style={{display:'flex', alignItems:'center', gap:'5px'}}><div style={{width:'10px', height:'10px', background:'var(--success)'}}></div> Balanced (40%)</div>
+                            </div>
+                        </div>
+                        <div className="card">
+                            <h4>Consent Analytics</h4>
+                            <div style={{fontSize:'3rem', fontWeight:'bold', color:var(--success)}}>83%</div>
+                            <p>of students have opted-in to SCWIS analytics, demonstrating high trust in the privacy-first model.</p>
+                        </div>
+                        <div className="card">
+                            <h4>Support Efficiency</h4>
+                            <div style={{fontSize:'3rem', fontWeight:'bold', color:var(--accent)}}>+45%</div>
+                            <p>Earlier intervention window compared to traditional reporting methods.</p>
+                        </div>
+                    </div>
+                </section>
+            );
 
-    <script>
-        // 初始化 Lucide 图标
-        lucide.createIcons();
+            return (
+                <div>
+                    <nav>
+                        <div className="logo"><i data-lucide="shield-check"></i> SCWIS</div>
+                        <div className="nav-links">
+                            <button onClick={()=>setView('home')} className={view==='home'?'active':''}>Home</button>
+                            <button onClick={()=>setView('demo')} className={view==='demo'?'active':''}>Student Portal</button>
+                            <button onClick={()=>setView('counselor')} className={view==='counselor'?'active':''}>Counselor Dashboard</button>
+                            <button onClick={()=>setView('analytics')} className={view==='analytics'?'active':''}>Analytics</button>
+                        </div>
+                    </nav>
 
-        function showView(viewName) {
-            // 隐藏所有视图
-            document.getElementById('view-student').classList.add('hidden');
-            document.getElementById('view-counselor').classList.add('hidden');
-            
-            // 显示选中视图
-            document.getElementById('view-' + viewName).classList.remove('hidden');
+                    {view === 'home' && (
+                        <>
+                            <Hero />
+                            <Architecture />
+                            <section style={{background:'white'}}>
+                                <h2 style={{textAlign:'center', marginBottom:'3rem'}}>Core Philosophy</h2>
+                                <div className="grid-3">
+                                    <div className="card"><h3>Consent-first Data Use</h3><p>Students explicitly authorize every data source. No authorization, no tracking.</p></div>
+                                    <div className="card"><h3>Explainable AI</h3><p>AI doesn't just give a score; it provides clear, readable reasons for its risk detection.</p></div>
+                                    <div className="card"><h3>Human-in-the-loop</h3><p>The system is a tool for humans. Counselors make every final decision on intervention.</p></div>
+                                </div>
+                            </section>
+                        </>
+                    )}
 
-            // 切换 Tab 样式
-            ['student', 'counselor', 'admin'].forEach(name => {
-                const btn = document.getElementById('btn-' + name);
-                if (name === viewName) {
-                    btn.classList.add('tab-active');
-                    btn.classList.remove('text-slate-500');
-                } else {
-                    btn.classList.remove('tab-active');
-                    btn.classList.add('text-slate-500');
-                }
-            });
-            
-            if(viewName === 'admin') {
-                alert('管理端功能：提供匿名化的校园整体健康趋势看板，暂未开放。');
-                showView('student');
-            }
-        }
+                    {view === 'demo' && <Dashboard />}
+                    {view === 'counselor' && <CounselorDashboard />}
+                    {view === 'analytics' && <Analytics />}
+
+                    <section style={{background:'#0f172a', color:'white'}}>
+                        <h4>System Audit Logs & Database (Simulation)</h4>
+                        <div className="audit-log">
+                            {logs.map((log, i) => <div key={i}>{log}</div>)}
+                        </div>
+                    </section>
+
+                    <footer style={{textAlign:'center', padding:'2rem', fontSize:'0.8rem', color:'#64748b', borderTop:'1px solid #e2e8f0'}}>
+                        SCWIS | BUS4093 Group Project - Smart Campus Wellness Information System Prototype.
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+        
+        // 初始化图标
+        setTimeout(() => lucide.createIcons(), 500);
     </script>
 </body>
 </html>
